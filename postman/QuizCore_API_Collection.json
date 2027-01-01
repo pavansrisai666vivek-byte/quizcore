@@ -1,0 +1,699 @@
+{
+  "info": {
+    "name": "QuizCore API Collection",
+    "_postman_id": "quizcore-backend-collection-v1",
+    "description": "Complete Postman collection for QuizCore – Secure Online Quiz Management System covering all 10 Backend Development Fundamentals modules.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "studentToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "studentId", "value": "" },
+    { "key": "subjectId", "value": "1" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "questionId", "value": "" },
+    { "key": "resultId", "value": "" },
+    { "key": "exportFileName", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Checks",
+      "item": [
+        {
+          "name": "API Overview",
+          "request": { "method": "GET", "url": "{{baseUrl}}" }
+        },
+        {
+          "name": "Server Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "Database Health (MongoDB + SQLite)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health/database" }
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication",
+      "item": [
+        {
+          "name": "Valid Student Registration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('studentToken', json.data.token);",
+                  "pm.collectionVariables.set('studentId', json.data.user.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"student1@quizcore.edu\",\n  \"password\": \"Student123!\",\n  \"confirmPassword\": \"Student123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Duplicate Registration (Expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"student1@quizcore.edu\",\n  \"password\": \"Student123!\",\n  \"confirmPassword\": \"Student123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Invalid Login (Expect 401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@quizcore.edu\",\n  \"password\": \"WrongPassword\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Valid Student Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('studentToken', json.data.token);",
+                  "pm.collectionVariables.set('studentId', json.data.user.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@quizcore.edu\",\n  \"password\": \"Student123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Valid Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', json.data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@quizcore.edu\",\n  \"password\": \"AdminPass123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Authenticated Profile (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. SQLite Subjects",
+      "item": [
+        {
+          "name": "List All Subjects",
+          "request": { "method": "GET", "url": "{{baseUrl}}/subjects" }
+        },
+        {
+          "name": "Create Subject (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('subjectId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Distributed Systems\",\n  \"description\": \"Scalable backend architectures\"\n}"
+            },
+            "url": "{{baseUrl}}/subjects"
+          }
+        },
+        {
+          "name": "Update Subject (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated subject description\"\n}"
+            },
+            "url": "{{baseUrl}}/subjects/{{subjectId}}"
+          }
+        },
+        {
+          "name": "Get Subject with Categories (SQL JOIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/subjects/{{subjectId}}/categories"
+          }
+        },
+        {
+          "name": "Delete Subject (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/subjects/{{subjectId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. SQLite Categories",
+      "item": [
+        {
+          "name": "List All Categories (SQL JOIN)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categories" }
+        },
+        {
+          "name": "Create Category (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('categoryId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject_id\": 1,\n  \"name\": \"Event Loop\",\n  \"description\": \"Async execution model\"\n}"
+            },
+            "url": "{{baseUrl}}/categories"
+          }
+        },
+        {
+          "name": "Update Category (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated category description\"\n}"
+            },
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "Delete Category (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Questions CRUD",
+      "item": [
+        {
+          "name": "Create Question (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('questionId', pm.response.json().data._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Which Node.js module is used to build an HTTP server directly?\",\n  \"options\": [\"fs\", \"http\", \"path\", \"crypto\"],\n  \"correctAnswer\": 1,\n  \"subjectId\": 1,\n  \"categoryId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/questions"
+          }
+        },
+        {
+          "name": "Get All Questions (Student - No correctAnswer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/questions"
+          }
+        },
+        {
+          "name": "Get Single Question by ObjectId",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "Update Question (Admin PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Which built-in Node.js module creates an HTTP server?\",\n  \"options\": [\"fs\", \"http\", \"url\", \"zlib\"],\n  \"correctAnswer\": 1,\n  \"subjectId\": 1,\n  \"categoryId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "Patch Question (Admin PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correctAnswer\": 1\n}"
+            },
+            "url": "{{baseUrl}}/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "Delete Question (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/questions/{{questionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Question Filtering and Search",
+      "item": [
+        {
+          "name": "Filter by subjectId",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/questions?subjectId=1"
+          }
+        },
+        {
+          "name": "Filter by categoryId",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/questions?categoryId=1"
+          }
+        },
+        {
+          "name": "Case-Insensitive Search",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/questions?search=node"
+          }
+        },
+        {
+          "name": "Sort by createdAt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/questions?sort=createdAt"
+          }
+        },
+        {
+          "name": "Pagination (page=1&limit=5)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/questions?page=1&limit=5"
+          }
+        },
+        {
+          "name": "Invalid Query Parameter (Expect 400)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/questions?sort=invalidField"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Quiz Submission",
+      "item": [
+        {
+          "name": "Fetch Quiz Questions (Correct Answers Hidden)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/quizzes?subjectId=1"
+          }
+        },
+        {
+          "name": "Submit Quiz Answers (Server Score Calculation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('resultId', pm.response.json().data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    {\n      \"questionId\": \"{{questionId}}\",\n      \"selectedOption\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/quizzes/submit"
+          }
+        },
+        {
+          "name": "Duplicate QuestionId Submission (Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    { \"questionId\": \"{{questionId}}\", \"selectedOption\": 1 },\n    { \"questionId\": \"{{questionId}}\", \"selectedOption\": 0 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/quizzes/submit"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Results",
+      "item": [
+        {
+          "name": "Get My Results (Student)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/results/my"
+          }
+        },
+        {
+          "name": "Get Result By ID (Owner or Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/results/{{resultId}}"
+          }
+        },
+        {
+          "name": "Admin Get All Results Sorted",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/results?sort=-date"
+          }
+        },
+        {
+          "name": "Admin Filter Results by userId",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/results?userId={{studentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Admin Operations",
+      "item": [
+        {
+          "name": "List Registered Students",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/students"
+          }
+        },
+        {
+          "name": "Native MongoDB Driver Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/native-stats"
+          }
+        },
+        {
+          "name": "Native MongoDB Driver Smoke Test",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/native-smoke-test"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. File Handling",
+      "item": [
+        {
+          "name": "Export Questions to JSON File",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('exportFileName', pm.response.json().data.fileName);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/admin/files/export-questions"
+          }
+        },
+        {
+          "name": "List Exported Files",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/files/exports"
+          }
+        },
+        {
+          "name": "Read Exported JSON File",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/files/exports/{{exportFileName}}"
+          }
+        },
+        {
+          "name": "Read Missing File (Expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/files/exports/nonexistent.json"
+          }
+        },
+        {
+          "name": "Import Questions from JSON File",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "postman/sample_questions.json" }]
+            },
+            "url": "{{baseUrl}}/admin/files/import-questions"
+          }
+        },
+        {
+          "name": "View Activity Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/logs?type=activity&lines=30"
+          }
+        },
+        {
+          "name": "Run Sync vs Async & Buffer Demo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/demos/file-sync-async"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. CSV Import and Export",
+      "item": [
+        {
+          "name": "Run Readable/Duplex/Transform/Writable Stream Demo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/demos/streams"
+          }
+        },
+        {
+          "name": "Stream Import Questions CSV",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "postman/sample_questions.csv" },
+                { "key": "subjectId", "value": "1", "type": "text" },
+                { "key": "categoryId", "value": "1", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/csv/import-questions"
+          }
+        },
+        {
+          "name": "Stream Export Results CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/csv/export-results"
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Authorization Tests",
+      "item": [
+        {
+          "name": "Missing JWT Token (Expect 401)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/questions" }
+        },
+        {
+          "name": "Invalid JWT Token (Expect 401)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer invalid.jwt.token" }],
+            "url": "{{baseUrl}}/questions"
+          }
+        },
+        {
+          "name": "Student Accessing Admin Endpoint (Expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/admin/students"
+          }
+        },
+        {
+          "name": "Student Attempting to Create Question (Expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Unauthorized question attempt?\",\n  \"options\": [\"A\", \"B\", \"C\", \"D\"],\n  \"correctAnswer\": 0,\n  \"subjectId\": 1,\n  \"categoryId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/questions"
+          }
+        }
+      ]
+    }
+  ]
+}

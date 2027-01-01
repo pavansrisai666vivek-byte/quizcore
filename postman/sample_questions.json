@@ -1,0 +1,21 @@
+[
+  {
+    "question": "Which Node.js module provides promises-based asynchronous file system APIs?",
+    "options": ["fs.promises", "http.promises", "net.promises", "url.promises"],
+    "correctAnswer": 0,
+    "subjectId": 1,
+    "categoryId": 1
+  },
+  {
+    "question": "What does JWT stand for in modern stateless API authentication?",
+    "options": [
+      "Java Web Transport",
+      "JSON Web Token",
+      "JavaScript Worker Thread",
+      "JSON Write Transfer"
+    ],
+    "correctAnswer": 1,
+    "subjectId": 2,
+    "categoryId": 4
+  }
+]

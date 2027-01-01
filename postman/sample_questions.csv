@@ -1,0 +1,4 @@
+question,optionA,optionB,optionC,optionD,correctAnswer
+"Which stream type both reads and writes data in Node.js?",Readable,Writable,Duplex,PassOnly,2
+"Which HTTP status code means a request lacked valid authentication credentials?",200,401,403,404,1
+"Which SQLite clause restricts rows based on a condition in a parameterized query?",WHERE,JOIN,GROUP BY,ORDER BY,0

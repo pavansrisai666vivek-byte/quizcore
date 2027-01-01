@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
+import QuizCoreLogo from '../components/QuizCoreLogo';
 
 const LoginPage = () => {
   const { login } = useAuth();
@@ -31,26 +32,42 @@ const LoginPage = () => {
 
   return (
     <div className="auth-wrapper">
+      <div className="auth-top-brand">
+        <QuizCoreLogo size={40} darkText={true} showSub={true} />
+      </div>
+
       <div className="auth-grid">
         <div className="auth-hero">
-          <div>
-            <div className="brand-logo" style={{ marginBottom: '1.25rem' }}>
-              Q
+          <div style={{ position: 'relative', zIndex: 2 }}>
+            <div
+              style={{
+                display: 'inline-block',
+                padding: '0.28rem 0.85rem',
+                borderRadius: '999px',
+                background: '#c2410c',
+                color: '#faf7f2',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                marginBottom: '1.25rem'
+              }}
+            >
+              Secure Exam Platform
             </div>
-            <h1>QuizCore</h1>
+            <h1>Welcome to QuizCore</h1>
             <p>
-              Secure, server-timed online examination and analytics platform built on
-              Node.js, Express, MongoDB Atlas, and SQLite.
+              Server-timed online examinations, isolated departmental admins,
+              and unified student gradebooks.
             </p>
             <ul className="auth-feature-list">
-              <li>✓ Tamper-proof server-enforced exam timers</li>
-              <li>✓ MongoDB Aggregation analytics &amp; rankings</li>
-              <li>✓ CSV/JSON streaming bulk import &amp; export</li>
-              <li>✓ Role-based security with JWT &amp; bcrypt</li>
+              <li>✦ Protected timed exams with 4-warning lock</li>
+              <li>✦ Direct CSV uploads &amp; PDF syllabus sharing</li>
+              <li>✦ Live Gradebook &amp; performance rankings</li>
             </ul>
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#a5b4fc' }}>
-            Backend Development Fundamentals • Modules 1–10
+          <div style={{ fontSize: '0.78rem', color: '#a8a29e', position: 'relative', zIndex: 2 }}>
+            Main Admin • Subject Admin • Student
           </div>
         </div>
 

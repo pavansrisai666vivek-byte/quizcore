@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import QuizCoreLogo from '../components/QuizCoreLogo';
 
 const ROLE_LABELS = {
   admin: 'Main Admin',
@@ -31,11 +32,7 @@ const MainLayout = () => {
     <div className="app-shell">
       <aside className="sidebar">
         <NavLink to="/" className="brand-box">
-          <div className="brand-logo">Q</div>
-          <div>
-            <div className="brand-title">QuizCore</div>
-            <div className="brand-sub">Assessment Portal</div>
-          </div>
+          <QuizCoreLogo size={40} darkText={false} showSub={true} />
         </NavLink>
 
         <nav className="sidebar-nav">

@@ -139,10 +139,10 @@ const SubjectAdminSyllabusPage = () => {
 
           <div
             style={{
-              border: '2px dashed #a5b4fc',
+              border: '2px dashed #c2410c',
               borderRadius: '10px',
               padding: '1.25rem',
-              background: '#f8fafc',
+              background: '#faf7f2',
               marginBottom: '1rem'
             }}
           >

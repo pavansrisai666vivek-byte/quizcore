@@ -113,7 +113,7 @@ const StudentDashboardPage = () => {
                 <button
                   type="button"
                   className="btn-ghost btn-sm"
-                  style={{ border: 'none', color: '#2563eb', paddingLeft: 0 }}
+                  style={{ border: 'none', color: '#c2410c', paddingLeft: 0, background: 'transparent' }}
                   onClick={() => setSelectedSubject(sub)}
                 >
                   View assessments →

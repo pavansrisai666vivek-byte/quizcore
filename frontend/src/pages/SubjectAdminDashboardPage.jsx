@@ -130,24 +130,24 @@ const SubjectAdminDashboardPage = () => {
       <div
         className="card"
         style={{
-          background: 'linear-gradient(120deg, #0f172a, #3730a3)',
-          color: '#fff',
+          background: 'linear-gradient(125deg, #18181b 0%, #14532d 70%, #c2410c 140%)',
+          color: '#faf7f2',
           border: 'none'
         }}
       >
         <div className="flex-between">
           <div>
-            <h2 style={{ color: '#fff', marginBottom: '0.35rem' }}>
+            <h2 style={{ color: '#faf7f2', marginBottom: '0.35rem' }}>
               Welcome, {user?.name}
             </h2>
-            <p style={{ color: '#e0e7ff', margin: 0, fontSize: '0.92rem' }}>
+            <p style={{ color: '#e7e5e4', margin: 0, fontSize: '0.92rem' }}>
               Upload CSV question files directly for your assigned subjects. Valid questions appear immediately in student assessments.
             </p>
           </div>
           <Link
             to="/subject-admin/questions"
             className="btn"
-            style={{ background: '#ffffff', color: '#312e81' }}
+            style={{ background: '#faf7f2', color: '#14532d' }}
           >
             My Questions: {totals.totalQuestions}
           </Link>
@@ -246,10 +246,10 @@ const SubjectAdminDashboardPage = () => {
 
           <div
             style={{
-              border: '2px dashed #a5b4fc',
+              border: '2px dashed #c2410c',
               borderRadius: '10px',
               padding: '1.35rem',
-              background: '#f8fafc',
+              background: '#faf7f2',
               marginBottom: '1rem'
             }}
           >

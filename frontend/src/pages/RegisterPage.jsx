@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
+import QuizCoreLogo from '../components/QuizCoreLogo';
 
 const RegisterPage = () => {
   const { register } = useAuth();
@@ -37,25 +38,42 @@ const RegisterPage = () => {
 
   return (
     <div className="auth-wrapper">
+      <div className="auth-top-brand">
+        <QuizCoreLogo size={40} darkText={true} showSub={true} />
+      </div>
+
       <div className="auth-grid">
         <div className="auth-hero">
-          <div>
-            <div className="brand-logo" style={{ marginBottom: '1.25rem' }}>
-              Q
+          <div style={{ position: 'relative', zIndex: 2 }}>
+            <div
+              style={{
+                display: 'inline-block',
+                padding: '0.28rem 0.85rem',
+                borderRadius: '999px',
+                background: '#c2410c',
+                color: '#faf7f2',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                marginBottom: '1.25rem'
+              }}
+            >
+              Student Enrollment
             </div>
             <h1>Join QuizCore</h1>
             <p>
-              Register a student account to take timed examinations, track subject-wise
-              accuracy, and compete on the leaderboard.
+              Create your student account to access assessments, syllabuses,
+              and your personal Gradebook.
             </p>
             <ul className="auth-feature-list">
-              <li>✓ Instant server-evaluated scorecards</li>
-              <li>✓ Personal performance &amp; attempt comparison</li>
-              <li>✓ Subject-wise accuracy analytics</li>
+              <li>✦ Instant server-evaluated scorecards</li>
+              <li>✦ Subject-wise Gradebook &amp; totals</li>
+              <li>✦ Course PDF syllabus library</li>
             </ul>
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#a5b4fc' }}>
-            Public registration provisions Student accounts only.
+          <div style={{ fontSize: '0.78rem', color: '#a8a29e', position: 'relative', zIndex: 2 }}>
+            Public registration creates Student accounts.
           </div>
         </div>
 

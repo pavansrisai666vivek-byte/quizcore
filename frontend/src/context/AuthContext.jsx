@@ -6,8 +6,13 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem('quizcore_token'));
   const [user, setUser] = useState(() => {
-    const raw = localStorage.getItem('quizcore_user');
-    return raw ? JSON.parse(raw) : null;
+    try {
+      const raw = localStorage.getItem('quizcore_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      localStorage.removeItem('quizcore_user');
+      return null;
+    }
   });
   const [loading, setLoading] = useState(Boolean(token));
 

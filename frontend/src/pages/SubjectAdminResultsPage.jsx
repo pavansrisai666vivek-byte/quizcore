@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../services/api';
 
 const SubjectAdminResultsPage = () => {
@@ -122,8 +122,8 @@ const SubjectAdminResultsPage = () => {
               </thead>
               <tbody>
                 {results.map((r) => (
-                  <>
-                    <tr key={r._id}>
+                  <Fragment key={r._id}>
+                    <tr>
                       <td>
                         <strong>{r.userId?.name || 'N/A'}</strong>
                         <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
@@ -198,7 +198,7 @@ const SubjectAdminResultsPage = () => {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

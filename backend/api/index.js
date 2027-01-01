@@ -4,7 +4,7 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const app = require('../app');
-const { initializeSqlite } = require('../config/sqlite');
+const { initializeSqlite, restoreSqliteFromCloud } = require('../config/sqlite');
 const { connectMongoDB } = require('../config/mongodb');
 
 let initPromise = null;
@@ -12,10 +12,12 @@ let initPromise = null;
 const ensureInitialized = async () => {
   if (!initPromise) {
     initPromise = (async () => {
-      await initializeSqlite();
+      // Connect MongoDB Atlas FIRST so we can restore the cloud-synced SQLite file
       if (mongoose.connection.readyState !== 1) {
         await connectMongoDB();
       }
+      await restoreSqliteFromCloud({ force: true });
+      await initializeSqlite();
     })().catch((err) => {
       initPromise = null;
       throw err;

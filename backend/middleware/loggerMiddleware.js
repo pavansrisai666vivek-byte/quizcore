@@ -1,7 +1,10 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
-const LOGS_DIR = path.join(__dirname, '..', 'logs');
+const LOGS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'quizcore-logs')
+  : path.join(__dirname, '..', 'logs');
 const ACTIVITY_LOG_PATH = path.join(LOGS_DIR, 'activity.log');
 const ERROR_LOG_PATH = path.join(LOGS_DIR, 'error.log');
 const AUDIT_LOG_PATH = path.join(LOGS_DIR, 'audit.log');

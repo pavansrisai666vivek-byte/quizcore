@@ -1,12 +1,19 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { AppError } = require('../utils/responseHandler');
 const { validateQuestionPayload } = require('../utils/validators');
 const { validateSubjectAndCategory } = require('../config/sqlite');
 
-const EXPORTS_DIR = path.join(__dirname, '..', 'exports');
-const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
-const LOGS_DIR = path.join(__dirname, '..', 'logs');
+const EXPORTS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'quizcore-exports')
+  : path.join(__dirname, '..', 'exports');
+const UPLOADS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'quizcore-uploads')
+  : path.join(__dirname, '..', 'uploads');
+const LOGS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'quizcore-logs')
+  : path.join(__dirname, '..', 'logs');
 
 /**
  * Ensures a directory exists asynchronously.

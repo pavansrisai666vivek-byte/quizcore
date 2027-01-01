@@ -1,4 +1,5 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { Transform } = require('stream');
 const Question = require('../models/Question');
@@ -12,7 +13,9 @@ const {
   BatchCollectorWritable
 } = require('./streamService');
 
-const EXPORTS_DIR = path.join(__dirname, '..', 'exports');
+const EXPORTS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'quizcore-exports')
+  : path.join(__dirname, '..', 'exports');
 
 const parseCsvLine = (line) => {
   const fields = [];

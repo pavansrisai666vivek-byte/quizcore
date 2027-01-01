@@ -1,9 +1,12 @@
+const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const sqlite3 = require('sqlite3');
 const { open } = require('sqlite');
 
-const DB_DIR = path.join(__dirname, '..', 'database');
+const DB_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'quizcore-db')
+  : path.join(__dirname, '..', 'database');
 const DB_PATH = path.join(DB_DIR, 'quizcore.sqlite');
 
 let dbInstance = null;

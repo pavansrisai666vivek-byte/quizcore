@@ -1,11 +1,14 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { initializeSqlite } = require('../config/sqlite');
 const { sendSuccess, AppError } = require('../utils/responseHandler');
 const { canAccessSubject } = require('../middleware/roleMiddleware');
 const { recordAuditEvent } = require('../middleware/loggerMiddleware');
 
-const SYLLABUS_DIR = path.join(__dirname, '..', 'uploads', 'syllabi');
+const SYLLABUS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'quizcore-uploads', 'syllabi')
+  : path.join(__dirname, '..', 'uploads', 'syllabi');
 
 const listSyllabi = async (req, res, next) => {
   try {
